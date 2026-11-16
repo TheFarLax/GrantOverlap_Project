@@ -1,0 +1,22 @@
+{
+  "funded-celery": {
+    "patch": "@@ -128,7 +128,7 @@ ipython_config.py\n __pypackages__/\n \n # Celery stuff\n-celerybeat-schedule\n+celerybeat-schedule*\n celerybeat.pid\n \n # Redis",
+    "hash": "b17f71c22072c3d3a75dff5b9d7338a57dce6ad674600970d51538a57f341f36",
+    "verified": true
+  },
+  "duplicate-commit": {
+    "patch": "@@ -128,7 +128,7 @@ ipython_config.py\n __pypackages__/\n \n # Celery stuff\n-celerybeat-schedule\n+celerybeat-schedule*\n celerybeat.pid\n \n # Redis",
+    "hash": "b17f71c22072c3d3a75dff5b9d7338a57dce6ad674600970d51538a57f341f36",
+    "verified": true
+  },
+  "duplicate-work": {
+    "patch": "@@ -130,7 +130,7 @@ ipython_config.py\n __pypackages__/\n \n # Celery stuff\n-celerybeat-schedule\n+celerybeat-schedule*\n celerybeat.pid\n \n # Redis",
+    "hash": "114e8c83b664715027ee7d96efd28c4841b20322921e3681e33ed8a0632e4d27",
+    "verified": true
+  },
+  "funded-coverage": {
+    "patch": "@@ -47,6 +47,7 @@ nosetests.xml\n coverage.xml\n *.cover\n *.py.cover\n+*.lcov\n .hypothesis/\n .pytest_cache/\n cover/",
+    "hash": "3413d7b0753fbdc502c687ef741e8a550d7139e7eed7d9f1c9c557ccd3634900",
+    "verified": true
+  }
+}
