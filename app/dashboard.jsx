@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { balanceTotals, contractUrl, creditsText, shortHex, txUrl, verdictMeta } from "./domain.js";
+import { buildClaimAudit, defaultClaimFilters, encodeClaimAudit, filterClaims } from "./audit.js";
 import { fetchPatch } from "./github.js";
 import { demoPatches } from "./demo.js";
 
@@ -128,36 +129,63 @@ function ClaimDetails({ claim, previous, repo, isDemo }) {
 }
 
 export function Dashboard({ data, demo, selected, onSelect, onFindClaim, onFindProgram, onAdd }) {
-  const [filter, setFilter] = useState("all");
-  const claims = data.claims.filter((claim) => filter === "all" || claim.verdict === filter);
+  const [filters, setFilters] = useState(defaultClaimFilters);
+  const claims = filterClaims(data.claims, filters);
   const selectedClaim = data.claims.find((claim) => claim.id === selected);
   const previous = data.claims.find((claim) => claim.id === selectedClaim?.matched_claim_id);
+  const hasFilters = Boolean(filters.query.trim() || filters.program || filters.verdict !== "all");
+
+  function changeFilters(next) {
+    const matches = filterClaims(data.claims, next);
+    setFilters(next);
+    if (!matches.some((claim) => claim.id === selected)) onSelect(matches[0]?.id ?? "");
+  }
+
+  function exportAudit() {
+    const contents = encodeClaimAudit(buildClaimAudit(data, filters));
+    const url = URL.createObjectURL(new Blob([contents], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "grantoverlap-claim-audit.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   return <>
     <CreditStatistics data={data} />
     <div className="review-grid">
       <section className="panel inbox">
-        <div className="panel-heading inbox-heading"><h2>Claims <span>{data.claims.length}</span></h2></div>
-        <div className="filter">
+        <div className="panel-heading inbox-heading">
+          <h2>Claims <span aria-live="polite">{hasFilters ? `${claims.length}/${data.claims.length}` : data.claims.length}</span></h2>
+          <button className="button small subtle" type="button" disabled={!claims.length} onClick={exportAudit}>Export audit</button>
+        </div>
+        <div className="filter claim-filters">
+          <label className="screen-reader" htmlFor="claim-search">Search loaded claims</label>
+          <input id="claim-search" type="search" value={filters.query} placeholder="Search claims"
+            onChange={(event) => changeFilters({ ...filters, query: event.target.value })} />
+          <label className="screen-reader" htmlFor="program-filter">Filter claims by program</label>
+          <select id="program-filter" value={filters.program}
+            onChange={(event) => changeFilters({ ...filters, program: event.target.value })}>
+            <option value="">All programs</option>
+            {data.programs.map(({ id }) => <option value={id} key={id}>{id}</option>)}
+          </select>
           <label className="screen-reader" htmlFor="verdict-filter">Filter claims by verdict</label>
-          <select id="verdict-filter" value={filter} onChange={(event) => {
-            const next = event.target.value;
-            setFilter(next);
-            if (next !== "all" && selectedClaim?.verdict !== next) {
-              onSelect(data.claims.find((claim) => claim.verdict === next)?.id ?? "");
-            }
-          }}>
+          <select id="verdict-filter" value={filters.verdict}
+            onChange={(event) => changeFilters({ ...filters, verdict: event.target.value })}>
             <option value="all">All verdicts</option>
             <option value="DUPLICATE">Duplicate</option>
             <option value="APPROVED">Approved</option>
             <option value="NEEDS_EVIDENCE">Needs evidence</option>
           </select>
+          {hasFilters && <button className="button small subtle clear-filters" type="button"
+            onClick={() => changeFilters(defaultClaimFilters)}>Clear filters</button>}
         </div>
         <div className="claim-list">
           {claims.length ? claims.map((claim) => <button key={claim.id} aria-pressed={selected === claim.id}
             className={`claim-item ${selected === claim.id ? "selected" : ""}`} onClick={() => onSelect(claim.id)}>
             <strong>{claim.title || claim.description}</strong>
             <div><span className="mono">{claim.program_id}</span><Verdict value={claim.verdict} /></div>
-          </button>) : <p className="muted empty-note">{filter === "all" ? "Claims will appear after finalization." : "No claims with this verdict."}</p>}
+          </button>) : <p className="muted empty-note">{hasFilters ? "No loaded claims match these filters." : "Claims will appear after finalization."}</p>}
         </div>
         {!demo && <button className="button small find-claim" onClick={onFindClaim}>Find claim by ID</button>}
       </section>

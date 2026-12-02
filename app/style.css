@@ -154,7 +154,9 @@ select, input, textarea {
   background: #fff; border: 1px solid #d4ddd5; border-radius: 7px; min-height: 39px;
   width: 100%; padding: 8px 10px; font-size: 13px; line-height: 1.35;
 }
-.filter select { min-height: 34px; font-size: 12px; }
+.claim-filters { display: grid; gap: 7px; }
+.claim-filters :is(input, select) { min-height: 34px; font-size: 14px; }
+.claim-filters .clear-filters { justify-self: start; }
 input::placeholder, textarea::placeholder { color: #67746e; }
 .claim-list { display: grid; gap: 5px; padding: 0 9px 10px; }
 .claim-item {

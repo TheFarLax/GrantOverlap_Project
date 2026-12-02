@@ -28,6 +28,12 @@ Use Node 22 or newer. `npm run build` outputs a static site in `dist/` with rela
 
 A browser-compatible wallet test deployed a registry, registered a 100-credit program, then finalized an approved claim for 30 credits. The finalized program balance was 70 credits. [Wallet flow receipt](https://explorer-studio.genlayer.com/tx/0xb87c6b2b8b0f3b9c5abaf81189f062e471fa28e9d1e1d94aa4b59cb447d7eb4e)
 
+## Milestone — Claim audit exports
+
+In **Claims**, combine a program, verdict and search query to isolate loaded reviews. Search covers claim IDs, descriptions, file paths, commit SHAs and matched claim IDs. Select **Export audit** to download the filtered records as JSON, including verdicts, credit amounts, GitHub commit URLs, diff fingerprints and any available transaction hashes.
+
+The export records the registry address and filters. For duplicate claims it also captures loaded funded matches outside the filters and lists any missing match IDs. A custom registry export covers the claims loaded in the dashboard. Use **Find claim by ID** to bring another finalized record into scope.
+
 ## Studionet deployment
 
 | Item | Value |
